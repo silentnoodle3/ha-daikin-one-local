@@ -1,14 +1,14 @@
 {
   "domain": "daikin_one_local",
-  "name": "Daikin One Local",
-  "codeowners": ["@saxonthebeach908"],
+  "name": "Daikin One Local (fork)",
+  "codeowners": ["@silentnoodle3"],
   "config_flow": true,
   "dependencies": [],
-  "documentation": "https://github.com/saxonthebeach908/ha-daikin-one-local",
+  "documentation": "https://github.com/silentnoodle3/ha-daikin-one-local",
   "integration_type": "device",
   "iot_class": "local_polling",
   "requirements": [],
-  "version": "0.1.2",
+  "version": "0.1.2.1",
   "zeroconf": [
     {
       "type": "_http._tcp.local.",
@@ -29,5 +29,5 @@
       }
     }
   ],
-  "issue_tracker": "https://github.com/saxonthebeach908/ha-daikin-one-local/issues"
+  "issue_tracker": "https://github.com/silentnoodle3/ha-daikin-one-local/issues"
 }

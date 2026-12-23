@@ -1,4 +1,9 @@
-# Daikin One Local
+# Daikin One Local (silentnoodle3 fork)
+
+> **This is a personal fork** of [saxonthebeach908/ha-daikin-one-local](https://github.com/saxonthebeach908/ha-daikin-one-local), forked at upstream v0.1.2 (commit `552a202`). Upstream code was reviewed before forking. Changes are made only here, by pull request, and upstream updates are merged only after review. Credit for the original integration goes to saxonthebeach908 (MIT License).
+>
+> Fork version `0.1.2.1`: branding only (name, code owner, links). No code changes from upstream v0.1.2.
+
 
 Home Assistant integration for Daikin One+ and One Touch thermostats using Daikin's official **Local API v1**. Control and status stay on your LAN, with no cloud account.
 
@@ -10,9 +15,9 @@ Home Assistant integration for Daikin One+ and One Touch thermostats using Daiki
 
 ## Installation (HACS)
 
-1. In HACS, open the menu, choose **Custom repositories**, and add `https://github.com/saxonthebeach908/ha-daikin-one-local` as type **Integration**.
-2. Install **Daikin One Local** and restart Home Assistant.
-3. Go to **Settings > Devices & services > Add integration > Daikin One Local** and enter the thermostat's IP address. The port is 80.
+1. In HACS, open the menu, choose **Custom repositories**, and add `https://github.com/silentnoodle3/ha-daikin-one-local` as type **Integration**.
+2. Install **Daikin One Local (silentnoodle3 fork)** and restart Home Assistant.
+3. Go to **Settings > Devices & services > Add integration > Daikin One Local (fork)** and enter the thermostat's IP address. The port is 80.
 
 ## What you get
 
