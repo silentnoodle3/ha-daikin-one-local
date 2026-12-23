@@ -12,7 +12,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 
 from .api import DaikinOneLocalClient, DaikinOneLocalError
-from .const import CONF_SCAN_INTERVAL, DEFAULT_PORT, DEFAULT_SCAN_INTERVAL, DOMAIN
+from .const import CONF_HIDE_EMERGENCY, CONF_SCAN_INTERVAL, DEFAULT_PORT, DEFAULT_SCAN_INTERVAL, DOMAIN
 
 
 class DaikinOneLocalConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -84,5 +84,9 @@ class DaikinOneLocalOptionsFlow(OptionsFlow):
                 CONF_SCAN_INTERVAL,
                 default=self.config_entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
             ): vol.All(int, vol.Range(min=5, max=300)),
+            vol.Optional(
+                CONF_HIDE_EMERGENCY,
+                default=self.config_entry.options.get(CONF_HIDE_EMERGENCY, False),
+            ): bool,
         })
         return self.async_show_form(step_id="init", data_schema=schema)

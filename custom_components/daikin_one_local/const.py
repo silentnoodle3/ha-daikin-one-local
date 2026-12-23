@@ -4,6 +4,7 @@ DOMAIN = "daikin_one_local"
 DEFAULT_PORT = 80
 DEFAULT_SCAN_INTERVAL = 30  # seconds
 CONF_SCAN_INTERVAL = "scan_interval"
+CONF_HIDE_EMERGENCY = "hide_emergency_heat"
 
 # Enumerations from Daikin One Local API v1.0
 MODE_OFF = 0
