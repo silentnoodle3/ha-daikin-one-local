@@ -22,12 +22,14 @@ from homeassistant.components.climate import (
 )
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.restore_state import RestoreEntity
 
 from . import DaikinConfigEntry
 from .api import DaikinOneLocalError
 from .const import (
+    CONF_HIDE_EMERGENCY,
     FAN_AUTO as API_FAN_AUTO,
     FAN_ON as API_FAN_ON,
     FAN_SCHEDULED,
@@ -86,17 +88,50 @@ def _f_to_c(f: float) -> float:
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: DaikinConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
-    async_add_entities([DaikinOneLocalClimate(entry.runtime_data, entry.entry_id)])
+    async_add_entities([
+        DaikinOneLocalClimate(
+            entry.runtime_data,
+            entry.entry_id,
+            hide_emergency=entry.options.get(CONF_HIDE_EMERGENCY, False),
+        )
+    ])
 
 
-class DaikinOneLocalClimate(DaikinOneLocalEntity, ClimateEntity):
+class DaikinOneLocalClimate(DaikinOneLocalEntity, ClimateEntity, RestoreEntity):
     _attr_name = None
     _attr_fan_modes = [FAN_AUTO, FAN_ON, FAN_CIRCULATE]
     _enable_turn_on_off_backwards_compatibility = False
 
-    def __init__(self, coordinator, entry_id: str) -> None:
+    def __init__(self, coordinator, entry_id: str, hide_emergency: bool = False) -> None:
         super().__init__(coordinator, entry_id, "climate")
-        self._last_on_mode = HVACMode.COOL
+        self._hide_emergency = hide_emergency
+        # Mode that climate.turn_on resumes. Restored across HA restarts;
+        # None until a mode other than off has been seen.
+        self._last_on_mode: HVACMode | None = None
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        current = self.hvac_mode
+        if current not in (None, HVACMode.OFF):
+            self._last_on_mode = current
+            return
+        last = await self.async_get_last_state()
+        if last is not None:
+            try:
+                restored = HVACMode(last.attributes.get("last_on_mode"))
+            except ValueError:
+                return
+            if restored != HVACMode.OFF and restored in self.hvac_modes:
+                self._last_on_mode = restored
+
+    def _resume_mode(self) -> HVACMode:
+        """Mode for climate.turn_on: the last one used, else Auto, else the first available."""
+        modes = self.hvac_modes
+        if self._last_on_mode in modes:
+            return self._last_on_mode
+        if HVACMode.HEAT_COOL in modes:
+            return HVACMode.HEAT_COOL
+        return next(m for m in modes if m != HVACMode.OFF)
 
     # ---- units -------------------------------------------------------
     @property
@@ -143,6 +178,8 @@ class DaikinOneLocalClimate(DaikinOneLocalEntity, ClimateEntity):
 
     @property
     def preset_modes(self) -> list[str] | None:
+        if self._hide_emergency:
+            return None
         if MODE_EMERGENCY_HEAT in self._d.get("availableModes", []):
             return [PRESET_NONE, PRESET_EMERGENCY]
         return None
@@ -222,6 +259,7 @@ class DaikinOneLocalClimate(DaikinOneLocalEntity, ClimateEntity):
             # "blower running"; exposed raw until its meaning is confirmed.
             "fan_state": self._d.get("fanState"),
             "setpoint_delta_c": self._d.get("setpointDelta"),
+            "last_on_mode": self._last_on_mode,
         }
 
     # ---- commands ----------------------------------------------------
@@ -241,13 +279,23 @@ class DaikinOneLocalClimate(DaikinOneLocalEntity, ClimateEntity):
         await self._send(mode=HVAC_TO_API[hvac_mode])
 
     async def async_turn_on(self) -> None:
-        await self.async_set_hvac_mode(self._last_on_mode)
+        await self.async_set_hvac_mode(self._resume_mode())
 
     async def async_turn_off(self) -> None:
         await self.async_set_hvac_mode(HVACMode.OFF)
 
     async def async_set_preset_mode(self, preset_mode: str) -> None:
-        await self._send(mode=MODE_EMERGENCY_HEAT if preset_mode == PRESET_EMERGENCY else MODE_HEAT)
+        if preset_mode == PRESET_EMERGENCY:
+            if not self.preset_modes:
+                raise ServiceValidationError(
+                    "Emergency heat is hidden in this integration's options"
+                )
+            await self._send(mode=MODE_EMERGENCY_HEAT)
+        elif self._d.get("mode") == MODE_EMERGENCY_HEAT:
+            # Leaving emergency heat: back to normal heat-pump heating.
+            await self._send(mode=MODE_HEAT)
+        # "none" while not in emergency heat: nothing to change. (Before,
+        # this switched Cool or Auto to Heat.)
 
     async def async_set_fan_mode(self, fan_mode: str) -> None:
         await self._send(fan=FAN_API[fan_mode])

@@ -40,6 +40,16 @@ class DaikinOneLocalCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 _VALID_RANGES = {
     "spaceTemp": (-40.0, 60.0),  # deg C
     "spaceHum": (0.0, 100.0),  # %
+    # Setpoints and their limits (deg C). Real values are about 4-38 C;
+    # 255 or other out-of-range readings become None instead of showing
+    # a 491 F setpoint until the thermostat has finished booting.
+    "heatSetpoint": (0.0, 50.0),
+    "coolSetpoint": (0.0, 50.0),
+    "heatSetpointMin": (0.0, 50.0),
+    "heatSetpointMax": (0.0, 50.0),
+    "coolSetpointMin": (0.0, 50.0),
+    "coolSetpointMax": (0.0, 50.0),
+    "setpointDelta": (0.0, 10.0),
 }
 
 

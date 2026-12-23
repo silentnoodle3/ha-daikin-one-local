@@ -5,17 +5,34 @@
       "user": {
         "title": "Daikin One (Local API)",
         "description": "Enable the Local API on the thermostat first: Settings > Wi-Fi > Local API.",
-        "data": {"host": "IP address or hostname", "port": "Port"}
+        "data": {
+          "host": "IP address or hostname",
+          "port": "Port"
+        }
       },
-      "confirm": {"description": "Add the Daikin One thermostat {name}?"}
+      "confirm": {
+        "description": "Add the Daikin One thermostat {name}?"
+      }
     },
-    "error": {"cannot_connect": "Could not reach the thermostat's Local API. Check that it is enabled and the IP is correct."},
+    "error": {
+      "cannot_connect": "Could not reach the thermostat's Local API. Check that it is enabled and the IP is correct."
+    },
     "abort": {
       "already_configured": "This thermostat is already configured.",
       "cannot_connect": "Could not reach the thermostat's Local API."
     }
   },
   "options": {
-    "step": {"init": {"data": {"scan_interval": "Polling interval (seconds)"}}}
+    "step": {
+      "init": {
+        "data": {
+          "scan_interval": "Polling interval (seconds)",
+          "hide_emergency_heat": "Hide the emergency heat preset"
+        },
+        "data_description": {
+          "hide_emergency_heat": "Emergency heat runs only the backup electric heat strips, which costs much more to run. Hide it so automations and voice assistants can't select it. You can still turn it on at the thermostat."
+        }
+      }
+    }
   }
 }
